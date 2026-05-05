@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)file:///C:/Users/Nasty/Downloads/simulator_acustic.html -->
+<html lang="ro"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔇 Simulator Atenuare Acustică — Strada Academiei</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/leaflet.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link href="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/css2" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #131720;
+            --bg-card: #1a1f2e;
+            --bg-well: #0f1420;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #1e293b;
+            --glow-primary: rgba(0, 212, 255, 0.3);
+            --glow-secondary: rgba(124, 58, 237, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #0d1117 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(124, 58, 237, 0.08) 0%, transparent 50%);
+            animation: gradientShift 20s ease infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-5%, -5%) rotate(5deg); }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-secondary) 100%);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-primary));
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+        
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Control Panel */
+        .control-panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .control-section {
+            margin-bottom: 28px;
+        }
+        
+        .control-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .control-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .control-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        /* Slider Styles */
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-well);
+            border-radius: 10px;
+            outline: none;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--glow-primary);
+            transition: all 0.2s ease;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 15px var(--glow-primary);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px var(--glow-primary);
+            transition: all 0.2s ease;
+        }
+        
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 15px var(--glow-primary);
+        }
+        
+        .slider-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent-primary);
+            font-weight: 600;
+            text-align: right;
+            margin-top: 4px;
+        }
+        
+        /* Checkbox */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-well);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox-wrapper:hover {
+            background: var(--bg-secondary);
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--accent-primary);
+        }
+        
+        .checkbox-label {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), rgba(124, 58, 237, 0.05));
+            border-left: 3px solid var(--accent-primary);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+        
+        /* Reset Button */
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--glow-primary);
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--glow-primary);
+        }
+        
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-success), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        
+        .stat-subtext {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        
+        /* Tabs */
+        .tabs {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            color: var(--accent-primary);
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .tab-btn.active::after {
+            transform: scaleX(1);
+        }
+        
+        .tab-btn:hover:not(.active) {
+            color: var(--text-primary);
+            background: var(--bg-well);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            background: var(--bg-well);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 400px;
+        }
+        
+        /* Map Container */
+        #map {
+            height: 500px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Leaflet popup customization */
+        .leaflet-popup-content-wrapper {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        
+        .leaflet-popup-tip {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Loading animation */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body class="">
+    <div class="container">
+        <header>
+            <h1>🔇 Simulator Atenuare Acustică</h1>
+            <p class="subtitle">Strada Academiei, București 2026 — Model Interactiv</p>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Reducere medie</div>
+                <div class="stat-value" id="statReducere">–0.0 dB</div>
+                <div class="stat-subtext">față de valori inițiale</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Puncte sub limita UE</div>
+                <div class="stat-value" id="statLimita">4 / 6</div>
+                <div class="stat-subtext">limita: 65 dB</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Cel mai periculos</div>
+                <div class="stat-value" id="statMax">Pct 4: 69.9 dB</div>
+                <div class="stat-subtext">după intervenții</div>
+            </div>
+        </div>
+        
+        <div class="main-grid">
+            <aside class="control-panel">
+                <div class="control-section">
+                    <div class="control-title">🌿 Vegetație / Bariere</div>
+                    <label class="control-label">Garduri vii / copaci (dB):</label>
+                    <input type="range" id="attenVegetal" min="0" max="8" step="0.5" value="0">
+                    <div class="slider-value" id="valueVegetal">0.0 dB</div>
+                    <div class="info-box">
+                        Un rând de copaci: –1 dB<br>
+                        Barieră vegetală densă: –3 to –5 dB<br>
+                        Gard fonoabsorbant: –5 to –8 dB
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <div class="control-title">🚗 Reducere trafic</div>
+                    <label class="control-label">Reducere vehicule (%):</label>
+                    <input type="range" id="attenTrafic" min="0" max="60" step="5" value="0">
+                    <div class="slider-value" id="valueTrafic">0%</div>
+                    <div class="info-box">
+                        –50% trafic = –3 dB (formula log)<br>
+                        Sens unic ≈ –30 to –40%<br>
+                        Zonă rezidențială liniștită: –50%+
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <div class="control-title">🐌 Limitare viteză</div>
+                    <label class="control-label">Viteza de circulație (km/h):</label>
+                    <input type="range" id="viteza" min="10" max="70" step="5" value="50">
+                    <div class="slider-value" id="valueViteza">50 km/h</div>
+                    <div class="info-box">
+                        50→30 km/h ≈ –2 to –3 dB<br>
+                        Reducerea vitezei scade și frecvența frenărilor
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <div class="control-title">🏚️ Fațade fonoizolante</div>
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" id="fatade">
+                        <span class="checkbox-label">Aplică izolație fațade (+5 dB Rw)</span>
+                    </label>
+                    <div class="info-box">
+                        Ferestre cu geam triplu + izolație<br>
+                        Efect interior: –5 dB perceput
+                    </div>
+                </div>
+                
+                <button class="reset-btn" onclick="resetControls()">↺ Resetează</button>
+            </aside>
+            
+            <main class="tabs">
+                <div class="tab-buttons">
+                    <button class="tab-btn" onclick="switchTab(&#39;comparatie&#39;)">📊 Comparație înainte/după</button>
+                    <button class="tab-btn active" onclick="switchTab(&#39;harta&#39;)">🗺️ Hartă impact</button>
+                    <button class="tab-btn" onclick="switchTab(&#39;sensibilitate&#39;)">📈 Sensibilitate măsuri</button>
+                </div>
+                
+                <div id="tab-comparatie" class="tab-content">
+                    <div class="chart-container">
+                        <canvas id="chartComparatie" style="box-sizing: border-box; display: block; height: 0px; width: 0px;" width="0" height="0"></canvas>
+                    </div>
+                </div>
+                
+                <div id="tab-harta" class="tab-content active">
+                    <div id="map" class="leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom" tabindex="0" style="position: relative;"><div class="leaflet-pane leaflet-map-pane" style="transform: translate3d(-48px, 9px, 0px);"><div class="leaflet-pane leaflet-tile-pane"><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 19; transform: translate3d(0px, 0px, 0px) scale(1);"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47438.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(497px, 118px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47437.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(497px, -138px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47438(1).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(241px, 118px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47438(2).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(753px, 118px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47439.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(497px, 374px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47437(1).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(241px, -138px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47437(2).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(753px, -138px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47439(1).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(241px, 374px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47439(2).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(753px, 374px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47438(3).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-15px, 118px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47438(4).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1009px, 118px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47437(3).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-15px, -138px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47437(4).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1009px, -138px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47439(3).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-15px, 374px, 0px); opacity: 1;"><img alt="" src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/47439(4).png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(1009px, 374px, 0px); opacity: 1;"></div></div></div><div class="leaflet-pane leaflet-overlay-pane"><canvas class="leaflet-zoom-animated" width="1411" height="598" style="transform: translate3d(-70px, -59px, 0px); width: 1411px; height: 598px;"></canvas></div><div class="leaflet-pane leaflet-shadow-pane"></div><div class="leaflet-pane leaflet-marker-pane"></div><div class="leaflet-pane leaflet-tooltip-pane"></div><div class="leaflet-pane leaflet-popup-pane"></div><div class="leaflet-proxy leaflet-zoom-animated" style="transform: translate3d(1.92099e+07px, 1.21442e+07px, 0px) scale(65536);"></div></div><div class="leaflet-control-container"><div class="leaflet-top leaflet-left"><div class="leaflet-control-zoom leaflet-bar leaflet-control"><a class="leaflet-control-zoom-in" href="file:///C:/Users/Nasty/Downloads/simulator_acustic.html#" title="Zoom in" role="button" aria-label="Zoom in" aria-disabled="false"><span aria-hidden="true">+</span></a><a class="leaflet-control-zoom-out" href="file:///C:/Users/Nasty/Downloads/simulator_acustic.html#" title="Zoom out" role="button" aria-label="Zoom out" aria-disabled="false"><span aria-hidden="true">−</span></a></div></div><div class="leaflet-top leaflet-right"></div><div class="leaflet-bottom leaflet-left"></div><div class="leaflet-bottom leaflet-right"><div class="leaflet-control-attribution leaflet-control"><a href="https://leafletjs.com/" title="A JavaScript library for interactive maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"></path><path fill="#FFD500" d="M0 4h12v3H0z"></path><path fill="#E0BC00" d="M0 7h12v1H0z"></path></svg> Leaflet</a> <span aria-hidden="true">|</span> © OpenStreetMap contributors © CARTO</div></div></div></div>
+                </div>
+                
+                <div id="tab-sensibilitate" class="tab-content">
+                    <div class="chart-container">
+                        <canvas id="chartSensibilitate" style="box-sizing: border-box; display: block; height: 0px; width: 0px;" width="0" height="0"></canvas>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Chart.js -->
+    <script src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/chart.umd.min.js.download"></script>
+    
+    <!-- Leaflet JS -->
+    <script src="./🔇 Simulator Atenuare Acustică — Strada Academiei_files/leaflet.js.download"></script>
+    
+    <script>
+        // Date bază
+        const puncteBase = [
+            { id: "Pct 1", lat: 44.4377504, lon: 26.0984013, LAeq: 67.3, trafic: 340 },
+            { id: "Pct 2", lat: 44.4372511, lon: 26.0987493, LAeq: 64.7, trafic: 310 },
+            { id: "Pct 3", lat: 44.4356208, lon: 26.0994939, LAeq: 61.1, trafic: 220 },
+            { id: "Pct 4", lat: 44.4359425, lon: 26.0994599, LAeq: 69.9, trafic: 440 },
+            { id: "Pct 5", lat: 44.4362884, lon: 26.0994487, LAeq: 63.2, trafic: 260 },
+            { id: "Pct 6", lat: 44.4369842, lon: 26.0990705, LAeq: 64.7, trafic: 310 }
+        ];
+        
+        // Funcții culoare
+        function getCuloareDb(db) {
+            if (db < 62) return '#10b981';
+            if (db < 65) return '#f59e0b';
+            if (db < 68) return '#fb923c';
+            return '#ef4444';
+        }
+        
+        function getRiscDb(db) {
+            if (db < 62) return 'Scăzut';
+            if (db < 65) return 'Moderat';
+            if (db < 68) return 'Ridicat';
+            return 'Critic';
+        }
+        
+        // State
+        let rezultat = [...puncteBase];
+        let chartComparatie = null;
+        let chartSensibilitate = null;
+        let map = null;
+        let markers = [];
+        
+        // Control values update
+        document.getElementById('attenVegetal').addEventListener('input', function(e) {
+            document.getElementById('valueVegetal').textContent = e.target.value + ' dB';
+            calculeaza();
+        });
+        
+        document.getElementById('attenTrafic').addEventListener('input', function(e) {
+            document.getElementById('valueTrafic').textContent = e.target.value + '%';
+            calculeaza();
+        });
+        
+        document.getElementById('viteza').addEventListener('input', function(e) {
+            document.getElementById('valueViteza').textContent = e.target.value + ' km/h';
+            calculeaza();
+        });
+        
+        document.getElementById('fatade').addEventListener('change', calculeaza);
+        
+        // Reset
+        function resetControls() {
+            document.getElementById('attenVegetal').value = 0;
+            document.getElementById('attenTrafic').value = 0;
+            document.getElementById('viteza').value = 50;
+            document.getElementById('fatade').checked = false;
+            
+            document.getElementById('valueVegetal').textContent = '0.0 dB';
+            document.getElementById('valueTrafic').textContent = '0%';
+            document.getElementById('valueViteza').textContent = '50 km/h';
+            
+            calculeaza();
+        }
+        
+        // Calculează rezultatele
+        function calculeaza() {
+            const attenVegetal = parseFloat(document.getElementById('attenVegetal').value);
+            const attenTrafic = parseFloat(document.getElementById('attenTrafic').value);
+            const viteza = parseFloat(document.getElementById('viteza').value);
+            const fatade = document.getElementById('fatade').checked;
+            
+            // Atenuare din viteză
+            const deltaViteza = Math.max(0, (50 - viteza) * 0.06);
+            
+            // Atenuare din trafic (log)
+            const factorTrafic = 1 - attenTrafic / 100;
+            const deltaTrafic = factorTrafic > 0 ? 10 * Math.log10(factorTrafic) : 0;
+            
+            // Total atenuare exterioară
+            const deltaTotal = -(attenVegetal + deltaViteza) + deltaTrafic;
+            const deltaFatade = fatade ? -5 : 0;
+            
+            // Actualizează rezultatele
+            rezultat = puncteBase.map(p => {
+                const LAeqNou = p.LAeq + deltaTotal;
+                const LAeqInterior = p.LAeq + deltaTotal + deltaFatade;
+                return {
+                    ...p,
+                    LAeqNou: LAeqNou,
+                    LAeqInterior: LAeqInterior,
+                    reducere: p.LAeq - LAeqNou,
+                    culoareOrig: getCuloareDb(p.LAeq),
+                    culoareNou: getCuloareDb(LAeqNou),
+                    riscOrig: getRiscDb(p.LAeq),
+                    riscNou: getRiscDb(LAeqNou)
+                };
+            });
+            
+            actualizareStats();
+            actualizareGrafice();
+            actualizareHarta();
+        }
+        
+        // Actualizare statistici
+        function actualizareStats() {
+            const reducereMedie = rezultat.reduce((sum, p) => sum + p.reducere, 0) / rezultat.length;
+            const subLimita = rezultat.filter(p => p.LAeqNou < 65).length;
+            const maxPunct = rezultat.reduce((max, p) => p.LAeqNou > max.LAeqNou ? p : max);
+            
+            document.getElementById('statReducere').textContent = '–' + reducereMedie.toFixed(1) + ' dB';
+            document.getElementById('statLimita').textContent = subLimita + ' / 6';
+            document.getElementById('statMax').textContent = maxPunct.id + ': ' + maxPunct.LAeqNou.toFixed(1) + ' dB';
+        }
+        
+        // Actualizare grafice
+        function actualizareGrafice() {
+            actualizareChartComparatie();
+            actualizareChartSensibilitate();
+        }
+        
+        function actualizareChartComparatie() {
+            const ctx = document.getElementById('chartComparatie').getContext('2d');
+            
+            if (chartComparatie) {
+                chartComparatie.destroy();
+            }
+            
+            chartComparatie = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: rezultat.map(p => p.id),
+                    datasets: [
+                        {
+                            label: 'Înainte',
+                            data: rezultat.map(p => p.LAeq),
+                            backgroundColor: rezultat.map(p => p.culoareOrig + '99'),
+                            borderColor: rezultat.map(p => p.culoareOrig),
+                            borderWidth: 2,
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'După intervenții',
+                            data: rezultat.map(p => p.LAeqNou),
+                            backgroundColor: rezultat.map(p => p.culoareNou),
+                            borderColor: '#fff',
+                            borderWidth: 2,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e2e8f0',
+                                font: { family: "'JetBrains Mono', monospace", size: 12 }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Niveluri LAeq înainte și după intervenții',
+                            color: '#e2e8f0',
+                            font: { family: "'JetBrains Mono', monospace", size: 14, weight: 'bold' }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1a1f2e',
+                            titleColor: '#00d4ff',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#00d4ff',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toFixed(1) + ' dB';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 50,
+                            max: 78,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { 
+                                color: '#94a3b8',
+                                font: { family: "'JetBrains Mono', monospace" }
+                            },
+                            title: {
+                                display: true,
+                                text: 'LAeq (dB)',
+                                color: '#94a3b8'
+                            }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: { 
+                                color: '#94a3b8',
+                                font: { family: "'JetBrains Mono', monospace" }
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    afterDraw: function(chart) {
+                        const ctx = chart.ctx;
+                        const yScale = chart.scales.y;
+                        const yPos = yScale.getPixelForValue(65);
+                        
+                        ctx.save();
+                        ctx.strokeStyle = '#ef4444';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(chart.chartArea.left, yPos);
+                        ctx.lineTo(chart.chartArea.right, yPos);
+                        ctx.stroke();
+                        
+                        ctx.fillStyle = '#ef4444';
+                        ctx.font = "11px 'JetBrains Mono'";
+                        ctx.fillText('Limită UE: 65 dB', chart.chartArea.right - 120, yPos - 5);
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+        
+        function actualizareChartSensibilitate() {
+            const ctx = document.getElementById('chartSensibilitate').getContext('2d');
+            
+            if (chartSensibilitate) {
+                chartSensibilitate.destroy();
+            }
+            
+            const avgActual = puncteBase.reduce((sum, p) => sum + p.LAeq, 0) / puncteBase.length;
+            
+            const masuri = [
+                { masura: 'Garduri vii (–2 dB)', reducere: 2, tip: 'Vegetație', cost: 'Scăzut' },
+                { masura: 'Barieră vegetală (–4 dB)', reducere: 4, tip: 'Vegetație', cost: 'Mediu' },
+                { masura: 'Gard fonoabsorbant (–6 dB)', reducere: 6, tip: 'Vegetație', cost: 'Mediu-Ridicat' },
+                { masura: 'Viteză 30 km/h (–1.2 dB)', reducere: 1.2, tip: 'Trafic', cost: 'Scăzut' },
+                { masura: 'Sens unic (–30% = –1.5 dB)', reducere: 1.5, tip: 'Trafic', cost: 'Scăzut' },
+                { masura: 'Zonă pietonală (–50% = –3 dB)', reducere: 3, tip: 'Trafic', cost: 'Ridicat' },
+                { masura: 'Fațade izolate (–5 dB interior)', reducere: 5, tip: 'Clădiri', cost: 'Ridicat' },
+                { masura: 'Combinat optim (–8 dB)', reducere: 8, tip: 'Combinat', cost: 'Ridicat' }
+            ];
+            
+            const culoriTip = {
+                'Vegetație': '#10b981',
+                'Trafic': '#00d4ff',
+                'Clădiri': '#c084fc',
+                'Combinat': '#f97316'
+            };
+            
+            chartSensibilitate = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: masuri.map(m => m.masura),
+                    datasets: [{
+                        label: 'Reducere (dB)',
+                        data: masuri.map(m => m.reducere),
+                        backgroundColor: masuri.map(m => culoriTip[m.tip] + 'cc'),
+                        borderColor: masuri.map(m => culoriTip[m.tip]),
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Eficiența măsurilor de atenuare acustică',
+                            color: '#e2e8f0',
+                            font: { family: "'JetBrains Mono', monospace", size: 14, weight: 'bold' }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1a1f2e',
+                            titleColor: '#00d4ff',
+                            bodyColor: '#e2e8f0',
+                            borderColor: '#00d4ff',
+                            borderWidth: 1,
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const m = masuri[context.dataIndex];
+                                    return 'Cost: ' + m.cost + '\nTip: ' + m.tip;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { 
+                                color: '#94a3b8',
+                                font: { family: "'JetBrains Mono', monospace" }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Reducere (dB)',
+                                color: '#94a3b8'
+                            }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: { 
+                                color: '#94a3b8',
+                                font: { family: "'Poppins', sans-serif", size: 10 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inițializare hartă
+        function initMap() {
+            map = L.map('map', {
+                preferCanvas: true
+            }).setView([44.4367, 26.0990], 17);
+            
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+                maxZoom: 19
+            }).addTo(map);
+            
+            actualizareHarta();
+        }
+        
+        function actualizareHarta() {
+            if (!map) return;
+            
+            // Clear old markers
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+            
+            rezultat.forEach(p => {
+                // Original (semitransparent)
+                const circleOrig = L.circle([p.lat, p.lon], {
+                    color: p.culoareOrig,
+                    fillColor: p.culoareOrig,
+                    fillOpacity: 0.2,
+                    weight: 1,
+                    dashArray: '4',
+                    radius: rescale(p.LAeq, 60, 72, 15, 35)
+                }).addTo(map);
+                markers.push(circleOrig);
+                
+                // Nou (plin)
+                const circleNou = L.circle([p.lat, p.lon], {
+                    color: p.culoareNou,
+                    fillColor: p.culoareNou,
+                    fillOpacity: 0.7,
+                    weight: 2,
+                    radius: rescale(p.LAeqNou, 60, 72, 15, 35)
+                }).addTo(map);
+                
+                circleNou.bindPopup(`
+                    <div style="font-family: 'Poppins', sans-serif;">
+                        <strong style="color: #00d4ff;">${p.id}</strong><br>
+                        Înainte: ${p.LAeq} dB (${p.riscOrig})<br>
+                        După: ${p.LAeqNou.toFixed(1)} dB (${p.riscNou})<br>
+                        Reducere: –${p.reducere.toFixed(1)} dB
+                    </div>
+                `);
+                
+                markers.push(circleNou);
+            });
+        }
+        
+        function rescale(value, fromMin, fromMax, toMin, toMax) {
+            return (value - fromMin) / (fromMax - fromMin) * (toMax - toMin) + toMin;
+        }
+        
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+            
+            if (tabName === 'harta' && !map) {
+                setTimeout(initMap, 100);
+            }
+        }
+        
+        // Inițializare
+        calculeaza();
+        
+        // Init harta când tab-ul e deschis prima dată
+        const hartaTab = document.querySelector('[onclick*="harta"]');
+        if (hartaTab) {
+            hartaTab.addEventListener('click', function() {
+                if (!map) {
+                    setTimeout(initMap, 100);
+                }
+            });
+        }
+    </script>
+
+
+</body></html>
